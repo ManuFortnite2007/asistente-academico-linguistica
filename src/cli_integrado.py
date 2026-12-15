@@ -1,11 +1,9 @@
 """Salida consolidada del pipeline léxico, sintáctico y semántico."""
-from pathlib import Path
-import sys
-
 from src.analizadores.analizador_lexico import AnalizadorLexico
 from src.analizadores.analizador_sintactico import AnalizadorSintactico
 from src.analizadores.analizador_semantico import AnalizadorSemantico
 from src.core.lector_texto import LectorTexto
+import sys
 
 
 def _tabla_tokens(tokens):
@@ -58,7 +56,10 @@ def generar_reporte(texto, incluir_arbol=True):
         lineas.append("Diagnósticos sintácticos:")
         lineas.extend(f"  - {error}" for error in sintaxis.errores)
     if sintaxis.lineas_omitidas:
-        lineas.append("Líneas omitidas por errores léxicos: " + ", ".join(map(str, sintaxis.lineas_omitidas)))
+        lineas.append(
+            "Líneas omitidas por errores léxicos: "
+            + ", ".join(map(str, sintaxis.lineas_omitidas))
+        )
 
     lineas.extend(["", "3. ANÁLISIS SEMÁNTICO — VALIDACIONES"])
     if semantica.simbolos:

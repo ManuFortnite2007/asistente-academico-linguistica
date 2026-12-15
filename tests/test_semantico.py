@@ -24,7 +24,7 @@ class TestAnalizadorSemantico(unittest.TestCase):
         self.assertEqual([d.codigo for d in resultado.errores], ["SEM001"])
 
     def test_calificacion_negativa_no_pasa_gramatica(self):
-        lexico, sintaxis, resultado = self.analizar("agregar calificacion -5")
+        _, sintaxis, resultado = self.analizar("agregar calificacion -5")
         self.assertFalse(sintaxis.exitoso)
         self.assertEqual(len(resultado.simbolos), 0)
 
