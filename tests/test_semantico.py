@@ -62,6 +62,14 @@ class TestAnalizadorSemantico(unittest.TestCase):
         _, _, resultado = self.analizar("mostrar tareas [1, 1]")
         self.assertEqual([d.codigo for d in resultado.errores], ["SEM006"])
 
+    def test_nombre_vacio_se_rechaza(self):
+        _, _, resultado = self.analizar('agregar tarea ""')
+        self.assertEqual([d.codigo for d in resultado.errores], ["SEM005"])
+
+    def test_lista_rechaza_identificador_no_positivo(self):
+        _, _, resultado = self.analizar("mostrar tareas [0, 2]")
+        self.assertEqual([d.codigo for d in resultado.errores], ["SEM006"])
+
     def test_busqueda_no_exige_existencia_previa(self):
         _, _, resultado = self.analizar('buscar tarea "Pendiente por registrar"')
         self.assertTrue(resultado.exitoso)

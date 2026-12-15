@@ -7,7 +7,7 @@ Desde la raíz del repositorio:
     python -m unittest discover -s tests -v
     python scripts/demo_integracion.py
 
-La suite incorpora 51 pruebas automatizadas: 37 de infraestructura, lexer, parser y exportación, 10 del analizador semántico y 4 del pipeline completo.
+La suite incorpora 53 pruebas automatizadas: 37 de infraestructura, lexer, parser y exportación, 12 del analizador semántico y 4 del pipeline completo.
 
 ## Cobertura por fase
 

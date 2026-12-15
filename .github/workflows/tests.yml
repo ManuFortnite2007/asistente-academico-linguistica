@@ -1,4 +1,4 @@
-name: Pruebas del lexer
+name: Pruebas del sistema
 
 on:
   push:
@@ -32,3 +32,6 @@ jobs:
 
       - name: Ejecutar pruebas
         run: python -m unittest discover -s tests -v
+
+      - name: Ejecutar demostración del pipeline
+        run: python scripts/demo_integracion.py

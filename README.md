@@ -96,7 +96,7 @@ Ejecutar toda la suite:
 
     python -m unittest discover -s tests -v
 
-La suite contiene 51 pruebas: infraestructura y modelos, exportación, autómatas y lexer, parser, analizador semántico y pipeline integrado. GitHub Actions ejecuta las pruebas en Windows y Linux con Python 3.10 y 3.12.
+La suite contiene 53 pruebas: infraestructura y modelos, exportación, autómatas y lexer, parser, analizador semántico y pipeline integrado. GitHub Actions ejecuta las pruebas en Windows y Linux con Python 3.10 y 3.12.
 
 ## Arquitectura del código
 

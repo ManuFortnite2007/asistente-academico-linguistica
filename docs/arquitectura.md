@@ -2,21 +2,23 @@
 
 ## Diagrama de componentes y flujo de datos
 
-    flowchart TD
-        A[Archivo UTF-8 de entrada] --> B[LectorTexto]
-        B --> C[Analizador léxico]
-        D[AFD y reconocedores] --> C
-        C --> E[Tokens + diagnósticos LEX]
-        E --> F[Analizador sintáctico LL(1)]
-        F --> G[Árboles sintácticos + diagnósticos SYN]
-        G --> H[Analizador semántico]
-        H --> I[Tabla de símbolos]
-        H --> J[Validaciones + diagnósticos SEM]
-        E --> K[Generador de reporte]
-        G --> K
-        I --> K
-        J --> K
-        K --> L[Consola / archivo TXT]
+```mermaid
+flowchart TD
+    A[Archivo UTF-8 de entrada] --> B[LectorTexto]
+    B --> C[Analizador léxico]
+    D[AFD y reconocedores] --> C
+    C --> E[Tokens + diagnósticos LEX]
+    E --> F[Analizador sintáctico LL(1)]
+    F --> G[Árboles sintácticos + diagnósticos SYN]
+    G --> H[Analizador semántico]
+    H --> I[Tabla de símbolos]
+    H --> J[Validaciones + diagnósticos SEM]
+    E --> K[Generador de reporte]
+    G --> K
+    I --> K
+    J --> K
+    K --> L[Consola / archivo TXT]
+```
 
 ## Responsabilidades
 
