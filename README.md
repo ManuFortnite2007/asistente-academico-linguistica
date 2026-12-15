@@ -1,283 +1,647 @@
-# Asistente Académico — Lexer Pro + Parser LL(1) (Fase 3)
+# Asistente Académico — Analizador léxico, sintáctico y semántico
 
-Aplicación desarrollada para las Fases 2 y 3 del Proyecto Integrador de **Lingüística Computacional**.
+Proyecto integrador de **Lingüística Computacional**. El sistema procesa comandos académicos escritos en un lenguaje controlado y aplica una cadena de tres fases: análisis léxico, análisis sintáctico LL(1) y análisis semántico.
 
 **Carrera:** Ingeniería en Sistemas Computacionales  
+**Asignatura:** Lingüística Computacional  
 **Profesor:** Alejandro Isidoro Madariaga  
 **Integrantes:** Manuel Pool, Jorge Medina e Isaac Cardos
 
-## Descripción y objetivo
+---
 
-La aplicación analiza comandos académicos escritos en un lenguaje natural controlado y los convierte en tokens. Cada token conserva su tipo, lexema y posición dentro del texto. El reconocimiento se realiza con autómatas finitos deterministas implementados con la biblioteca estándar de Python.
+## Índice
 
-Ejemplo:
+1. [Descripción general](#1-descripción-general)
+2. [Objetivos y alcance](#2-objetivos-y-alcance)
+3. [Funcionalidades del sistema](#3-funcionalidades-del-sistema)
+4. [Requisitos e instalación](#4-requisitos-e-instalación)
+5. [Inicio rápido: ejecutar las tres fases](#5-inicio-rápido-ejecutar-las-tres-fases)
+6. [Lenguaje de comandos y ejemplos](#6-lenguaje-de-comandos-y-ejemplos)
+7. [Cómo funciona el análisis](#7-cómo-funciona-el-análisis)
+8. [Reglas del analizador semántico](#8-reglas-del-analizador-semántico)
+9. [Interfaz gráfica](#9-interfaz-gráfica)
+10. [Comandos disponibles por consola](#10-comandos-disponibles-por-consola)
+11. [Archivos de ejemplo](#11-archivos-de-ejemplo)
+12. [Pruebas unitarias y de integración](#12-pruebas-unitarias-y-de-integración)
+13. [Estructura del proyecto](#13-estructura-del-proyecto)
+14. [Documentación técnica complementaria](#14-documentación-técnica-complementaria)
+15. [Diagnósticos y códigos de salida](#15-diagnósticos-y-códigos-de-salida)
+16. [Limitaciones conocidas](#16-limitaciones-conocidas)
+17. [Solución de problemas](#17-solución-de-problemas)
 
-```text
-mostrar tareas pendientes
-buscar tarea "Proyecto de redes"
-```
+---
 
-Esta rama mantiene el analizador léxico y añade un **parser descendente recursivo LL(1)**, que valida comandos por línea, muestra el árbol sintáctico e informa errores con token, línea, columna y símbolos esperados. El análisis semántico y la ejecución de acciones quedan para fases posteriores.
+## 1. Descripción general
 
-## Funcionalidades implementadas
+El **Asistente Académico** reconoce y valida instrucciones textuales relacionadas con tareas, materias, horarios, exámenes, proyectos, recordatorios y calificaciones.
 
-- Lexer secuencial para archivos completos y texto escrito.
-- AFD reutilizables para identificadores, números y cadenas.
-- Vocabulario académico con verbos, sustantivos, adjetivos, preposiciones y determinantes.
-- Identificadores Unicode, enteros, decimales, cadenas, operadores y delimitadores.
-- Comentarios `#` y `//`, espacios, tabulaciones, CR/LF/CRLF y múltiples líneas.
-- Escapes de cadena `\\n`, `\\t`, `\\r`, `\\"` y `\\\\`.
-- Diagnósticos `LEX001` a `LEX004` con posición, fragmento, descripción y sugerencia.
-- Recuperación tras errores independientes sin ciclos infinitos.
-- CLI con tabla, trazas, códigos de salida y exportación.
-- GUI oscura Tkinter/ttk con editor, números de línea, resaltado y navegación de errores.
-- Visualizador Canvas con estados, aceptación, transiciones y simulación paso a paso.
-- Exportación a TXT, CSV y JSON con estadísticas.
-- Pruebas automatizadas `unittest` sin dependencias externas.
+El usuario escribe sus instrucciones en un archivo de texto UTF-8. El programa identifica las unidades léxicas, comprueba que cada comando cumpla la gramática definida y, finalmente, verifica que la instrucción tenga coherencia con las reglas del dominio académico.
 
-## Cómo funciona
+La implementación se construyó con Python y su biblioteca estándar. Los autómatas, el parser y las reglas semánticas forman parte del código del proyecto; no se utilizan generadores de analizadores ni bibliotecas externas de procesamiento de lenguaje.
 
-El programa recibe un texto y lo recorre carácter por carácter. Según el símbolo encontrado, selecciona el autómata adecuado para reconocer identificadores, números o cadenas; los operadores y delimitadores se comparan con los símbolos admitidos por el lenguaje.
+### Ruta rápida para revisar el proyecto
 
-Cuando una palabra coincide con el vocabulario académico, se clasifica como verbo, sustantivo, adjetivo, preposición o determinante. Las demás palabras válidas se conservan como identificadores. Al finalizar, el lexer entrega la lista de tokens, los diagnósticos encontrados y un resumen del análisis.
+Para ejecutar la demostración principal:
 
-La interfaz gráfica, la consola y los exportadores utilizan el mismo resultado, por lo que muestran la misma información. Si aparece un error, el lexer registra su ubicación e intenta continuar con el resto de la entrada.
+    python main.py integrar ejemplos/integracion_valida.txt
 
-## Requisitos
+Para mostrar los casos correctos e incorrectos de las tres fases:
+
+    python scripts/demo_integracion.py
+
+Para ejecutar todas las pruebas automatizadas:
+
+    python -m unittest discover -s tests -v
+
+---
+
+## 2. Objetivos y alcance
+
+### Objetivo general
+
+Desarrollar un sistema de procesamiento de comandos académicos que integre analizadores léxico, sintáctico y semántico, con construcción propia de sus mecanismos de reconocimiento y validación.
+
+### Objetivos específicos
+
+- Reconocer palabras reservadas, identificadores, números, cadenas, operadores y delimitadores.
+- Validar la estructura de los comandos mediante una gramática libre de contexto analizada con un parser descendente recursivo LL(1).
+- Construir árboles sintácticos para representar la estructura de los comandos aceptados.
+- Validar tipos, rangos y coherencia entre las entidades y filtros del dominio académico.
+- Mantener una tabla de símbolos durante el análisis de cada documento.
+- Presentar tokens, árboles, diagnósticos y resultados en un reporte integrado.
+- Comprobar el funcionamiento mediante pruebas unitarias, pruebas de integración y archivos de demostración.
+
+### Alcance funcional
+
+El sistema analiza y reporta comandos; no ejecuta operaciones reales sobre un sistema escolar. La tabla de símbolos es temporal y se construye con las declaraciones encontradas en el documento actual. No existe conexión con una base de datos institucional ni persistencia entre ejecuciones.
+
+---
+
+## 3. Funcionalidades del sistema
+
+| Módulo | Función principal | Resultado |
+|---|---|---|
+| Analizador léxico | Reconoce caracteres y unidades léxicas mediante AFD. | Tokens y diagnósticos LEX. |
+| Analizador sintáctico | Valida comandos mediante gramática LL(1). | Árboles sintácticos y diagnósticos SYN. |
+| Analizador semántico | Comprueba tipos, rangos, filtros, duplicados y referencias locales. | Tabla de símbolos y diagnósticos SEM. |
+| CLI integrado | Coordina las tres fases sobre un archivo. | Reporte completo en consola o TXT. |
+| Interfaz gráfica | Permite trabajar con el analizador léxico y visualizar los AFD. | Editor, tokens y diagnósticos léxicos. |
+| Exportador | Guarda resultados del análisis léxico. | Archivos TXT, CSV o JSON. |
+
+---
+
+## 4. Requisitos e instalación
+
+### Requisitos
 
 - Python 3.10 o superior.
-- Tkinter solo para la GUI. En Windows suele venir con Python; en Arch/CachyOS puede instalarse mediante el paquete del sistema `tk`.
-- No es necesario ejecutar `pip install`; `requirements.txt` confirma que no hay dependencias externas.
+- Git para clonar el repositorio.
+- Tkinter únicamente si se desea abrir la interfaz gráfica.
+- No se necesitan paquetes externos de Python.
 
-## Instalación
+El archivo requirements.txt documenta que el proyecto no tiene dependencias externas de procesamiento de lenguaje.
 
-Clone el repositorio y entre en la carpeta del proyecto:
+### Descargar el repositorio
 
-```bash
-git clone --branch feat/lexer-fase2-avanzado --single-branch https://github.com/ManuFortnite2007/asistente-academico-linguistica.git
-cd asistente-academico-linguistica
-```
+Clonar la rama principal:
 
-No hay paquetes de Python que instalar. Compruebe la versión y ejecute las pruebas:
+    git clone https://github.com/ManuFortnite2007/asistente-academico-linguistica.git
 
-```bash
-python --version
-python -m unittest discover -s tests -v
-```
+Entrar en la carpeta:
 
-En Linux puede ser necesario usar `python3` en lugar de `python`. Para habilitar la GUI:
+    cd asistente-academico-linguistica
 
-```bash
-# Arch Linux / CachyOS
-sudo pacman -S tk
+Comprobar la versión de Python:
 
-# Debian / Ubuntu
-sudo apt install python3-tk
-```
+    python --version
 
-En Windows, Tkinter se incluye normalmente al instalar Python desde python.org. Si el comando `python` no está disponible, utilice `py`:
+En Windows también puede utilizarse el comando py. En Linux, si python no está disponible, utilice python3.
 
-```powershell
-py main.py --gui
-```
+### Verificar la instalación
 
-## Estructura
+Ejecutar la suite de pruebas:
 
-```text
-.
-├── main.py
-├── README.md
-├── requirements.txt
-├── .github/workflows/tests.yml
-├── ejemplos/
-│   ├── entrada.txt
-│   ├── entrada_valida.txt
-│   ├── entrada_invalida.txt
-│   ├── entrada_multilinea.txt
-│   └── entrada_avanzada.txt
-├── docs/
-│   ├── arquitectura.md
-│   ├── automatas.md
-│   ├── especificacion_lexica.md
-│   ├── pruebas_y_trazabilidad.md
-│   └── README_fase_base_archivado.md
-├── src/
-│   ├── analizadores/
-│   │   ├── analizador_lexico.py
-│   │   ├── reconocedores.py
-│   │   ├── analizador_sintactico.py
-│   │   └── analizador_semantico.py
-│   ├── core/
-│   │   ├── lector_texto.py
-│   │   └── exportador.py
-│   ├── gui/
-│   │   ├── aplicacion.py
-│   │   └── visualizador_automatas.py
-│   └── modelos/
-│       ├── automata.py
-│       ├── diagnostico.py
-│       ├── estado.py
-│       ├── resultado.py
-│       └── token.py
-└── tests/
-    ├── test_base.py
-    ├── test_exportador.py
-    └── test_lexer.py
-```
+    python -m unittest discover -s tests -v
 
-## Uso por consola
+No es necesario ejecutar pip install para instalar bibliotecas de procesamiento de lenguaje.
 
-Mostrar ayuda:
+### Requisito adicional para la interfaz gráfica
 
-```bash
-python main.py --help
-```
+En Windows, Tkinter suele incluirse con la instalación habitual de Python.
 
-Analizar una entrada válida:
+En Arch Linux o CachyOS:
 
-```bash
-python main.py analizar ejemplos/entrada_valida.txt
-```
+    sudo pacman -S tk
 
-Analizar una entrada con errores:
+En Debian o Ubuntu:
 
-```bash
-python main.py analizar ejemplos/entrada_invalida.txt
-```
+    sudo apt install python3-tk
 
-Exportar el mismo resultado a JSON, CSV o TXT:
+La modalidad de consola puede utilizarse aunque Tkinter no esté instalado.
 
-```bash
-python main.py analizar ejemplos/entrada_avanzada.txt --exportar salida.json
-python main.py analizar ejemplos/entrada_valida.txt --exportar salida.csv
-python main.py analizar ejemplos/entrada_invalida.txt --exportar salida.txt
-```
+---
 
-Mostrar una traza real del AFD:
+## 5. Inicio rápido: ejecutar las tres fases
 
-```bash
-python main.py analizar ejemplos/entrada_valida.txt --traza identificador --entrada-traza curso_2026
-```
+La forma recomendada de utilizar el sistema completo es el subcomando **integrar**. Este recibe un archivo de texto y ejecuta, en orden, el lexer, el parser y el analizador semántico.
 
-Los códigos de salida son: `0` análisis correcto, `1` errores léxicos encontrados, `2` error de argumentos/archivo/exportación y `3` Tkinter no disponible.
+### Caso válido
 
-## Interfaz gráfica
+    python main.py integrar ejemplos/integracion_valida.txt
 
-```bash
-python main.py --gui
-```
+El reporte presenta cuatro apartados:
 
-También puede abrirse haciendo doble clic en `main.py`: cuando no recibe argumentos, el programa inicia la interfaz gráfica automáticamente.
+1. **Análisis léxico:** tabla de tokens con tipo, lexema, línea y columna.
+2. **Análisis sintáctico:** comandos aceptados y sus árboles sintácticos.
+3. **Análisis semántico:** tabla de símbolos, validaciones y diagnósticos.
+4. **Resumen:** cantidades de tokens, comandos, errores y advertencias, junto con el resultado final.
 
-La barra permite abrir texto, analizar, limpiar, guardar resultados, elegir ejemplos, consultar ayuda y abrir el visualizador. Al seleccionar un diagnóstico, el cursor salta a su posición. El visualizador permite elegir `identificador`, `numero` o `cadena`, preparar una entrada y avanzar transición por transición sobre los mismos AFD del lexer.
+Cuando no se encuentran errores, el reporte termina con:
 
-Si Tkinter no está instalado, la CLI continúa completamente operativa.
+    RESULTADO FINAL: ACEPTADO
 
-## Categorías de tokens
+### Caso con errores semánticos
 
-`VERBO`, `SUSTANTIVO`, `ADJETIVO`, `PREPOSICION`, `DETERMINANTE`, `IDENTIFICADOR`, `NUMERO_ENTERO`, `NUMERO_DECIMAL`, `CADENA`, `OPERADOR`, `DELIMITADOR` y `FIN`.
+    python main.py integrar ejemplos/integracion_semantica_invalida.txt
 
-Una palabra desconocida con forma válida se clasifica como `IDENTIFICADOR`, no como error. Las palabras reservadas se comparan normalizadas a minúsculas y sin diacríticos; el lexema original siempre se conserva.
+Este archivo contiene una calificación fuera de rango, una declaración duplicada y un filtro incompatible. El sistema debe mostrar diagnósticos SEM001, SEM002 y SEM003.
 
-Consulte la [especificación léxica](docs/especificacion_lexica.md) para el alfabeto, escapes y recuperación, y [autómatas](docs/automatas.md) para diagramas y tablas de transición.
+### Guardar el reporte integrado
 
-## Ejemplo de salida
+    python main.py integrar ejemplos/integracion_valida.txt --salida reporte_integrado.txt
 
-Para `mostrar tareas pendientes`:
+El archivo TXT se guarda en la ruta indicada. El reporte incluye los tokens, árboles y validaciones semánticas.
 
-```text
-+-----------+------------+-------+---------+
-| TIPO      | LEXEMA     | LÍNEA | COLUMNA |
-+-----------+------------+-------+---------+
-| VERBO     | mostrar    | 1     | 1       |
-| SUSTANTIVO| tareas     | 1     | 9       |
-| ADJETIVO  | pendientes | 1     | 16      |
-| FIN       |            | 1     | 26      |
-+-----------+------------+-------+---------+
-```
+### Omitir los árboles sintácticos
 
-La anchura real se ajusta automáticamente al contenido.
+    python main.py integrar ejemplos/integracion_valida.txt --sin-arbol
 
-## Errores léxicos
+Esta opción conserva las validaciones y el resto del reporte, pero omite la impresión de los árboles para producir una salida más compacta.
 
-- `LEX001`: símbolo no reconocido.
-- `LEX002`: cadena sin comilla de cierre.
-- `LEX003`: decimal incompleto.
-- `LEX004`: secuencia de escape no admitida.
+---
 
-Cada diagnóstico contiene tipo, descripción, fragmento, línea, columna y sugerencia. La estrategia exacta se documenta en [especificacion_lexica.md](docs/especificacion_lexica.md).
+## 6. Lenguaje de comandos y ejemplos
 
-## Pruebas
+El sistema utiliza un lenguaje académico controlado. Cada comando se escribe en una línea independiente.
 
-```bash
-python -m unittest discover -s tests -v
-```
+### Comandos admitidos
 
-La suite cubre palabras, números, identificadores, vocabulario reservado, cadenas, escapes, símbolos inválidos, entrada vacía, Unicode, posiciones, CRLF, estados y transiciones, recuperación, exportación y lectura de archivos. La matriz requisito-prueba está en [pruebas_y_trazabilidad.md](docs/pruebas_y_trazabilidad.md).
+| Acción | Propósito | Ejemplo |
+|---|---|---|
+| mostrar | Consultar elementos visualizables. | mostrar tareas pendientes |
+| agregar | Declarar una entidad académica o una calificación. | agregar tarea "Entregar proyecto" |
+| consultar | Consultar un objeto académico y, opcionalmente, una referencia. | consultar el horario de redes |
+| buscar | Buscar una entidad por categoría y nombre. | buscar tarea "Proyecto de redes" |
 
-GitHub Actions ejecuta esta misma suite con Python 3.10 y 3.12 en Windows y Linux después de cada `push` y al abrir un pull request.
+### Ejemplos de entrada
 
-## Solución de problemas
+Mostrar tareas pendientes:
 
-- **`python` no se reconoce en Windows:** pruebe `py` o reinstale Python activando “Add Python to PATH”.
-- **`No module named tkinter`:** instale el paquete `tk`/`python3-tk` de su distribución; la modalidad de consola seguirá funcionando.
-- **Archivo no encontrado:** ejecute los comandos desde la carpeta que contiene `main.py`.
-- **La entrada inválida termina con código 1:** es el comportamiento esperado; indica que el análisis finalizó y encontró errores léxicos.
-- **Caracteres acentuados incorrectos:** guarde las entradas `.txt` con codificación UTF-8.
+    mostrar tareas pendientes
 
-## Arquitectura y modelo de AFD
+Agregar una tarea:
 
-`Automata` admite transiciones exactas y predicados de clase (`LETRA`, `DIGITO`). El método `trazar()` registra las transiciones que después utiliza el simulador visual. `ResultadoAnalisis` reúne los tokens, diagnósticos y estadísticas que consumen la consola, la interfaz y los exportadores. Consulte [arquitectura.md](docs/arquitectura.md) para conocer los componentes y sus responsabilidades.
+    agregar tarea "Entregar proyecto"
 
-## Limitaciones actuales
+Agregar una materia:
 
-- La validación sintáctica funciona para la gramática controlada de la Fase 3; no hay todavía validación semántica.
-- El vocabulario reservado es inicial y ampliable; términos no registrados son identificadores.
-- Las cadenas no pueden abarcar varias líneas.
-- No se ejecutan operaciones académicas ni se persisten tareas.
-- El resaltado GUI se actualiza al solicitar un análisis, no mientras se escribe.
+    agregar materia "Matemáticas"
 
-## Trabajo futuro
+Registrar una calificación:
 
-La Fase 3 incorpora la gramática de comandos y el árbol de sintaxis. Las siguientes fases pueden añadir validación semántica, un catálogo académico y ejecución controlada de acciones.
+    agregar calificacion 95.5
 
+Consultar un horario:
 
-## Fase 3 — Analizador sintáctico integrado
+    consultar el horario de redes
 
-El subcomando `sintaxis` recibe un archivo de texto, usa el **mismo lexer** de
-la Fase 2 y valida cada comando mediante gramática libre de contexto LL(1).
-Construye un árbol de derivación y lo muestra en consola con las posiciones
-de cada token. Una línea con error no impide analizar las posteriores.
+Buscar un proyecto:
 
-### Ejecutar el parser y sus ejemplos
+    buscar tarea "Proyecto de redes"
 
-```bash
-python main.py sintaxis ejemplos/sintaxis_valida.txt
-python main.py sintaxis ejemplos/sintaxis_invalida.txt
-python main.py sintaxis ejemplos/sintaxis_valida.txt --salida resultado_parser.txt
-python main.py sintaxis ejemplos/sintaxis_valida.txt --sin-arbol
-python -m unittest discover -s tests -v
-```
+Mostrar elementos mediante una lista numérica:
 
-En Linux también puede utilizarse `python3`. Para activar esta rama:
+    mostrar recordatorios [1, 2, 3]
 
-```bash
-git switch feat/parser-fase3-integrado
-```
+### Reglas generales de escritura
 
-Los ejemplos representan comandos académicos de una sola línea. El archivo
-`sintaxis_valida.txt` contiene órdenes aceptadas, mientras
-`sintaxis_invalida.txt` presenta errores estructurales intencionales.
+- La entrada se guarda como texto UTF-8.
+- Se procesa un comando por línea.
+- Las cadenas de texto se escriben entre comillas dobles.
+- Se admiten comentarios iniciados con # o // hasta el final de la línea.
+- Los espacios y tabulaciones separan unidades léxicas.
+- Las palabras se comparan sin distinguir mayúsculas ni diacríticos; el lexema original se conserva.
+- Una palabra válida que no pertenece al vocabulario reservado puede reconocerse como IDENTIFICADOR.
 
-**Códigos SYN:** `SYN001` (token inesperado), `SYN002` (comando incompleto),
-`SYN003` (sobran tokens) y `SYN004` (verbo fuera de la gramática).
-Los mensajes contienen token inesperado, línea, columna y símbolos esperados.
+### Gramática general
 
-El código de salida de `sintaxis` es **0** si todo está correcto, **1**
-si aparece algún error léxico o sintáctico, y **2** si ocurre un error de
-archivo. El subcomando previo `analizar` y la interfaz gráfica del lexer
-siguen disponibles; el parser nuevo se expone por consola.
+La gramática del parser se resume en las siguientes producciones:
 
-Consulta [la especificación sintáctica](docs/especificacion_sintactica.md)
-para la lista completa de reglas y límites del lenguaje. No se han usado
-Yacc, Bison, ANTLR ni librerías externas de análisis sintáctico.
+    S             → Comando FIN
+    Comando       → Mostrar | Agregar | Consultar | Buscar
+    Mostrar       → MOSTRAR ObjVisual Filtro
+    Filtro        → PENDIENTES | COMPLETADAS | PROXIMOS | Lista | ε
+    Lista         → CORCH_I Num ColaNums CORCH_D
+    Agregar       → AGREGAR Carga
+    Carga         → TipoAlta Nombre | CALIFICACION Num
+    Consultar     → CONSULTAR DetOpt ObjConsulta RefOpt
+    Buscar        → BUSCAR TipoBusqueda Nombre
+    Nombre        → CADENA | IDENTIFICADOR | SUSTANTIVO
+    Num           → NUM_ENTERO | NUM_DECIMAL
+
+La especificación sintáctica complementaria contiene el conjunto completo de símbolos y alternativas de cada producción.
+
+---
+
+## 7. Cómo funciona el análisis
+
+El procesamiento se realiza de forma secuencial. Cada fase recibe el resultado de la fase anterior y tiene una responsabilidad específica.
+
+### 7.1 Análisis léxico
+
+El lexer recorre el texto carácter por carácter y utiliza autómatas finitos deterministas para reconocer identificadores, números y cadenas. También identifica operadores, delimitadores y palabras reservadas del vocabulario académico.
+
+Cada token conserva:
+
+- Tipo de token.
+- Lexema original.
+- Número de línea.
+- Número de columna.
+- Forma normalizada, cuando corresponde.
+
+Si encuentra un símbolo o una secuencia no admitida, genera un diagnóstico léxico y trata de continuar con el resto del documento.
+
+### 7.2 Análisis sintáctico
+
+El parser recibe los tokens producidos por el lexer y aplica una gramática libre de contexto mediante descenso recursivo LL(1).
+
+Cada producción está representada por una función que reconoce los símbolos esperados y construye nodos del árbol sintáctico. Cuando una sentencia es válida, el programa presenta su árbol con los símbolos, lexemas y posiciones.
+
+El análisis se realiza por línea. Si una sentencia contiene un error sintáctico, el parser informa el problema y continúa con las siguientes líneas.
+
+### 7.3 Análisis semántico
+
+El analizador semántico recibe los árboles sintácticos de los comandos aceptados. Después comprueba las reglas del dominio académico:
+
+- Que las calificaciones tengan un valor numérico permitido.
+- Que no se repitan declaraciones equivalentes de una misma categoría.
+- Que los filtros sean coherentes con el objeto consultado.
+- Que las referencias puedan contrastarse con las declaraciones del documento.
+- Que los nombres no estén vacíos.
+- Que los valores numéricos de las listas sean positivos y no se repitan.
+
+Las declaraciones válidas se registran en una tabla de símbolos temporal.
+
+### 7.4 Reporte integrado
+
+El módulo de consola reúne los resultados de las tres fases. El reporte separa los tokens, los árboles sintácticos y los diagnósticos semánticos para que sea posible identificar en qué etapa se produjo cada problema.
+
+El resultado final se considera aceptado cuando no existen errores léxicos, sintácticos ni semánticos. Una advertencia SEM004 no invalida por sí sola el análisis.
+
+---
+
+## 8. Reglas del analizador semántico
+
+El analizador utiliza los siguientes códigos:
+
+| Código | Regla | Severidad |
+|---|---|---|
+| SEM001 | La calificación debe ser numérica y estar entre 0 y 100, inclusive. | ERROR |
+| SEM002 | No se permite declarar dos veces una entidad de la misma categoría con el mismo nombre normalizado dentro del documento. | ERROR |
+| SEM003 | El filtro debe corresponder al objeto académico. Por ejemplo, materias no admite pendientes. | ERROR |
+| SEM004 | Se advierte cuando una referencia no aparece entre las entidades de la categoría declaradas previamente en el documento. | ADVERTENCIA |
+| SEM005 | No se permiten nombres o criterios vacíos. | ERROR |
+| SEM006 | Los valores numéricos de una lista deben ser positivos y no repetirse. | ERROR |
+
+### Tabla de símbolos
+
+Cada símbolo contiene los siguientes campos:
+
+| Campo | Descripción |
+|---|---|
+| categoria | Tipo de entidad: tarea, materia, examen, proyecto o recordatorio. |
+| nombre | Nombre original tal como aparece en el texto. |
+| normalizado | Nombre utilizado para las comparaciones. |
+| tipo_dato | Clasificación del dato almacenado. |
+| linea | Línea de origen en el archivo. |
+| columna | Columna de origen en el archivo. |
+
+La clave lógica de búsqueda utiliza la categoría y el nombre normalizado. Por ello, dos entidades de categorías distintas pueden compartir un nombre, pero dos declaraciones equivalentes de una misma categoría se consideran duplicadas.
+
+### Alcance de las referencias
+
+La tabla de símbolos existe únicamente durante el análisis del archivo actual. No se consulta un catálogo externo ni una base de datos institucional.
+
+Por esta razón, SEM004 es una advertencia local: si el documento ya declaró entidades de una categoría y después consulta un nombre que no aparece en esa tabla, el sistema muestra la advertencia. No significa que la entidad no exista en la institución.
+
+La especificación completa se encuentra en docs/especificacion_semantica.md.
+
+---
+
+## 9. Interfaz gráfica
+
+Para abrir la interfaz gráfica:
+
+    python main.py --gui
+
+La interfaz Tkinter permite utilizar las funciones del analizador léxico: abrir texto, analizarlo, consultar los tokens y revisar diagnósticos. Incluye un visualizador de los autómatas finitos deterministas para observar sus estados y transiciones.
+
+**Importante:** la interfaz gráfica actual está enfocada en la fase léxica. El procesamiento integrado de las tres fases, incluidos los árboles sintácticos y las validaciones semánticas, se ejecuta mediante el comando de consola integrar.
+
+Si Tkinter no está disponible, los comandos de consola siguen funcionando.
+
+---
+
+## 10. Comandos disponibles por consola
+
+### Ayuda general
+
+    python main.py --help
+
+### Análisis exclusivamente léxico
+
+Entrada válida:
+
+    python main.py analizar ejemplos/entrada_valida.txt
+
+Entrada con errores:
+
+    python main.py analizar ejemplos/entrada_invalida.txt
+
+Exportar resultados léxicos:
+
+    python main.py analizar ejemplos/entrada_avanzada.txt --exportar salida.json
+
+También se admiten los formatos TXT y CSV:
+
+    python main.py analizar ejemplos/entrada_valida.txt --exportar salida.csv
+    python main.py analizar ejemplos/entrada_invalida.txt --exportar salida.txt
+
+Ejecutar una traza de un autómata:
+
+    python main.py analizar ejemplos/entrada_valida.txt --traza identificador --entrada-traza curso_2026
+
+### Análisis exclusivamente sintáctico
+
+Mostrar árboles de comandos válidos:
+
+    python main.py sintaxis ejemplos/sintaxis_valida.txt
+
+Mostrar diagnósticos de sintaxis:
+
+    python main.py sintaxis ejemplos/sintaxis_invalida.txt
+
+Guardar el reporte sintáctico:
+
+    python main.py sintaxis ejemplos/sintaxis_valida.txt --salida resultado_parser.txt
+
+Omitir los árboles:
+
+    python main.py sintaxis ejemplos/sintaxis_valida.txt --sin-arbol
+
+### Análisis integrado de las tres fases
+
+    python main.py integrar ejemplos/integracion_valida.txt
+    python main.py integrar ejemplos/integracion_semantica_invalida.txt
+
+Guardar el reporte:
+
+    python main.py integrar ejemplos/integracion_valida.txt --salida reporte_integrado.txt
+
+---
+
+## 11. Archivos de ejemplo
+
+La carpeta ejemplos contiene archivos de texto para probar distintos escenarios.
+
+| Archivo | Propósito | Resultado esperado |
+|---|---|---|
+| entrada_valida.txt | Entrada de referencia para el lexer. | Tokens reconocidos sin errores. |
+| entrada_invalida.txt | Símbolos o cadenas con errores léxicos. | Diagnósticos LEX. |
+| entrada_avanzada.txt | Identificadores, cadenas, números y otros elementos del lenguaje. | Reporte léxico ampliado. |
+| entrada_multilinea.txt | Prueba de varias líneas y posiciones. | Tokens con ubicación correcta. |
+| sintaxis_valida.txt | Comandos que cumplen la gramática. | Árboles sintácticos válidos. |
+| sintaxis_invalida.txt | Comandos que incumplen la gramática. | Diagnósticos SYN. |
+| integracion_valida.txt | Flujo completo de declaraciones, consultas y búsquedas. | Resultado integrado ACEPTADO. |
+| integracion_semantica_invalida.txt | Calificación fuera de rango, duplicado y filtro incompatible. | Diagnósticos SEM001, SEM002 y SEM003. |
+
+---
+
+## 12. Pruebas unitarias y de integración
+
+El proyecto utiliza unittest, incluido en la biblioteca estándar de Python.
+
+### Ejecutar todas las pruebas
+
+    python -m unittest discover -s tests -v
+
+La suite está organizada en **53 pruebas automatizadas**:
+
+| Archivo | Cobertura |
+|---|---|
+| tests/test_base.py | Modelos, lector de texto y autómata básico. |
+| tests/test_exportador.py | Exportación, lectura UTF-8 y manejo de archivos. |
+| tests/test_lexer.py | Tokens, AFD, Unicode, números, cadenas, posiciones y recuperación. |
+| tests/test_parser.py | Comandos válidos, árboles, errores sintácticos y recuperación. |
+| tests/test_semantico.py | Rangos, duplicados, filtros, tabla de símbolos, referencias y listas. |
+| tests/test_integracion.py | Flujo de las tres fases y diagnósticos léxicos, sintácticos y semánticos. |
+
+### Demostración automatizada
+
+También se proporciona un script que ejecuta cuatro archivos de prueba y verifica el código de salida esperado.
+
+    python scripts/demo_integracion.py
+
+Los escenarios son:
+
+1. Archivo válido para demostrar la aceptación del pipeline.
+2. Archivo con errores semánticos.
+3. Archivo con errores sintácticos.
+4. Archivo con errores léxicos.
+
+El script informa cuántos escenarios se ejecutaron correctamente y termina con código 0 cuando todos producen el resultado esperado.
+
+### Integración continua
+
+GitHub Actions ejecuta la compilación y las pruebas en una matriz de entornos:
+
+- Windows y Linux.
+- Python 3.10 y Python 3.12.
+
+El flujo automatizado también ejecuta el script de demostración del pipeline.
+
+El estado de las ejecuciones se puede consultar en la pestaña **Actions** del repositorio.
+
+---
+
+## 13. Estructura del proyecto
+
+La organización principal de carpetas y módulos es la siguiente:
+
+    asistente-academico-linguistica/
+    ├── main.py
+    ├── README.md
+    ├── requirements.txt
+    ├── .github/
+    │   └── workflows/
+    │       └── tests.yml
+    ├── docs/
+    │   ├── arquitectura.md
+    │   ├── automatas.md
+    │   ├── especificacion_lexica.md
+    │   ├── especificacion_sintactica.md
+    │   ├── especificacion_semantica.md
+    │   └── pruebas_y_trazabilidad.md
+    ├── ejemplos/
+    │   ├── entrada_valida.txt
+    │   ├── entrada_invalida.txt
+    │   ├── entrada_avanzada.txt
+    │   ├── entrada_multilinea.txt
+    │   ├── sintaxis_valida.txt
+    │   ├── sintaxis_invalida.txt
+    │   ├── integracion_valida.txt
+    │   └── integracion_semantica_invalida.txt
+    ├── scripts/
+    │   └── demo_integracion.py
+    ├── src/
+    │   ├── analizadores/
+    │   │   ├── analizador_lexico.py
+    │   │   ├── analizador_sintactico.py
+    │   │   ├── analizador_semantico.py
+    │   │   └── reconocedores.py
+    │   ├── core/
+    │   │   ├── lector_texto.py
+    │   │   └── exportador.py
+    │   ├── gui/
+    │   │   ├── aplicacion.py
+    │   │   └── visualizador_automatas.py
+    │   ├── modelos/
+    │   │   ├── automata.py
+    │   │   ├── diagnostico.py
+    │   │   ├── resultado.py
+    │   │   ├── semantica.py
+    │   │   ├── sintaxis.py
+    │   │   └── token.py
+    │   ├── cli.py
+    │   ├── cli_integrado.py
+    │   └── cli_sintactico.py
+    └── tests/
+        ├── test_base.py
+        ├── test_exportador.py
+        ├── test_lexer.py
+        ├── test_parser.py
+        ├── test_semantico.py
+        └── test_integracion.py
+
+### Responsabilidad de los módulos principales
+
+- **analizador_lexico.py:** reconocimiento de tokens y diagnósticos léxicos.
+- **reconocedores.py:** construcción de los AFD empleados por el lexer.
+- **analizador_sintactico.py:** parser LL(1), validación gramatical y construcción de árboles.
+- **analizador_semantico.py:** reglas del dominio, tabla de símbolos y diagnósticos semánticos.
+- **modelos/semantica.py:** estructuras de símbolos y resultados semánticos.
+- **cli.py:** punto de entrada y registro de los subcomandos.
+- **cli_integrado.py:** reporte de las tres fases.
+- **cli_sintactico.py:** reporte sintáctico independiente.
+- **scripts/demo_integracion.py:** demostración automatizada de los casos de prueba.
+
+---
+
+## 14. Documentación técnica complementaria
+
+Este README funciona como guía de entrada y de ejecución. Las especificaciones detalladas se encuentran en la carpeta docs:
+
+| Documento | Contenido |
+|---|---|
+| docs/arquitectura.md | Diagrama de componentes, flujo de datos y responsabilidades. |
+| docs/automatas.md | Modelo de los autómatas y sus transiciones. |
+| docs/especificacion_lexica.md | Categorías de tokens, caracteres, cadenas y recuperación léxica. |
+| docs/especificacion_sintactica.md | Gramática libre de contexto, parser LL(1) y manejo de errores. |
+| docs/especificacion_semantica.md | Reglas semánticas, tipos, tabla de símbolos y diagnósticos SEM. |
+| docs/pruebas_y_trazabilidad.md | Cobertura, archivos de prueba y relación entre requisitos y pruebas. |
+
+Se recomienda revisar primero este README y después consultar la especificación de la fase que se desee estudiar.
+
+---
+
+## 15. Diagnósticos y códigos de salida
+
+### Códigos léxicos
+
+| Código | Descripción |
+|---|---|
+| LEX001 | Símbolo no reconocido. |
+| LEX002 | Cadena sin comilla de cierre. |
+| LEX003 | Número decimal incompleto. |
+| LEX004 | Secuencia de escape no admitida. |
+
+### Códigos sintácticos
+
+| Código | Descripción |
+|---|---|
+| SYN001 | Token inesperado frente a la regla actual. |
+| SYN002 | La sentencia terminó antes de completar la regla. |
+| SYN003 | Sobran tokens después de una sentencia completa. |
+| SYN004 | Acción no admitida por la gramática. |
+
+### Códigos semánticos
+
+Los códigos SEM001 a SEM006 se describen en la sección [Reglas del analizador semántico](#8-reglas-del-analizador-semántico). SEM004 es una advertencia; los demás códigos semánticos representan errores.
+
+### Códigos de salida
+
+| Código | Significado |
+|---|---|
+| 0 | Análisis correcto según las fases ejecutadas. |
+| 1 | Se detectaron errores léxicos, sintácticos o semánticos. |
+| 2 | Error al leer el archivo, guardar el reporte o procesar argumentos/entrada. |
+| 3 | No se pudo iniciar la interfaz gráfica porque Tkinter no está disponible. |
+
+Un código 1 no significa que el programa haya fallado: significa que terminó el análisis y encontró errores en la entrada. En el pipeline integrado, una advertencia SEM004 por sí sola no cambia el resultado a inválido.
+
+---
+
+## 16. Limitaciones conocidas
+
+- El lenguaje es un subconjunto controlado de comandos académicos; no es un intérprete general del español.
+- El parser procesa un comando por línea.
+- La tabla de símbolos se construye en memoria para el documento actual y no persiste entre ejecuciones.
+- Las referencias semánticas se comparan con las declaraciones encontradas en el mismo documento; no existe conexión con una base de datos institucional.
+- El sistema valida y reporta instrucciones, pero no ejecuta operaciones académicas reales.
+- La interfaz gráfica actual presenta el análisis léxico; el pipeline completo de las tres fases se ejecuta por consola.
+- Los árboles sintácticos se muestran en el reporte de consola y pueden guardarse dentro del archivo TXT generado.
+
+Estas limitaciones delimitan el alcance actual y permiten identificar las posibles extensiones del proyecto.
+
+---
+
+## 17. Solución de problemas
+
+**El comando python no se reconoce en Windows.**  
+Pruebe utilizando py en lugar de python. Si tampoco está disponible, revise la instalación de Python y la opción para agregarlo al PATH.
+
+**El programa indica que no encuentra un archivo.**  
+Ejecute los comandos desde la carpeta raíz del proyecto, donde se encuentra main.py. Compruebe que la ruta del archivo de ejemplo esté escrita correctamente.
+
+**El comando termina con código 1.**  
+Es el resultado esperado cuando el archivo contiene errores de análisis. Revise los diagnósticos LEX, SYN o SEM que aparecen en el reporte.
+
+**Aparece un error relacionado con tkinter.**  
+Instale Tkinter mediante el gestor de paquetes de su sistema. Los comandos de consola seguirán disponibles.
+
+**Los caracteres acentuados se muestran incorrectamente.**  
+Guarde el archivo de entrada con codificación UTF-8 y utilice una terminal compatible con Unicode.
+
+**No se genera un árbol sintáctico para una línea.**  
+Compruebe que el comando cumpla la gramática y que no tenga errores léxicos. El parser construye árboles para las sentencias aceptadas.
+
+---
+
+## Repositorio
+
+Código fuente, documentación, ejemplos, pruebas y flujo de integración continua:
+
+https://github.com/ManuFortnite2007/asistente-academico-linguistica
+
+**Rama principal de entrega:** main  
+**Rama de integración de la Fase 4:** feat/semantic-fase4-integrado

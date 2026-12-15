@@ -1,0 +1,8 @@
+# Ejemplo completo: declaraciones, consulta y búsqueda
+agregar tarea "Entregar proyecto"
+agregar materia "Lingüística computacional"
+agregar examen "Parcial de redes"
+agregar calificacion 95.5
+mostrar tareas pendientes
+consultar materia de "Lingüística computacional"
+buscar tarea "Entregar proyecto"

@@ -15,7 +15,7 @@ from src.modelos.resultado import ResultadoAnalisis
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python main.py",
-        description="Analizador léxico AFD para comandos académicos.",
+        description="Sistema integrado de análisis léxico, sintáctico y semántico para comandos académicos.",
     )
     parser.add_argument("--gui", action="store_true", help="Abre la interfaz gráfica Tkinter.")
     subparsers = parser.add_subparsers(dest="comando")
@@ -29,6 +29,12 @@ def construir_parser() -> argparse.ArgumentParser:
     sintaxis.add_argument("archivo", type=Path, help="Archivo de comandos UTF-8.")
     sintaxis.add_argument("--sin-arbol", action="store_true", help="Omite el árbol en la salida.")
     sintaxis.add_argument("--salida", type=Path, help="Guarda un reporte sintáctico TXT.")
+    integrar = subparsers.add_parser(
+        "integrar", help="Ejecuta lexer, parser y analizador semántico sobre un archivo."
+    )
+    integrar.add_argument("archivo", type=Path, help="Archivo de texto UTF-8 de entrada.")
+    integrar.add_argument("--sin-arbol", action="store_true", help="Omite los árboles sintácticos.")
+    integrar.add_argument("--salida", type=Path, help="Guarda el reporte integrado en TXT.")
     return parser
 
 
@@ -109,5 +115,8 @@ def ejecutar(argv: list[str] | None = None) -> int:
     if args.comando == "sintaxis":
         from src.cli_sintactico import ejecutar_sintaxis
         return ejecutar_sintaxis(args)
+    if args.comando == "integrar":
+        from src.cli_integrado import ejecutar_integrado
+        return ejecutar_integrado(args)
     parser.print_help()
     return 0
