@@ -1,0 +1,5 @@
+# Se esperan SEM001, SEM002 y SEM003
+agregar calificacion 120
+agregar tarea "Reporte de fase 4"
+agregar tarea "Reporte de fase 4"
+mostrar materias pendientes
